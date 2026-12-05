@@ -9,7 +9,7 @@ import path from "node:path";
 import { AGENTS } from "../src/contract.mjs";
 import { MODULES } from "../src/agents/index.mjs";
 import { ROWS } from "../src/conformance.mjs";
-import { casesFor, EXPECT, expected } from "./conformance.mjs";
+import { casesFor, EXPECT, expected, expectedFor } from "./conformance.mjs";
 
 const RECORDED = ["claude-code", "codex", "gemini-cli", "copilot-cli"];
 const file = (agent) => path.join(ROOT, "fixtures", "conformance", `${agent}.json`);
@@ -77,4 +77,15 @@ test("the events row: the names in the table are the names the recorded document
     const names = row.cells[agent].text.split(", ");
     assert.deepEqual(names, ["pre-tool", "post-tool", "prompt", "session-start", "session-end", "stop"].map((e) => MODULES[agent].NATIVE[e]));
   }
+});
+
+test("a newer version of a binary that does something else is expected by version: Codex CLI 0.174.0 blocks exit code 2 on Windows, as Linux and macOS always did", () => {
+  assert.equal(expectedFor("codex", "exit2", "0.173.0", "win32"), "ran");
+  assert.equal(expectedFor("codex", "exit2", "0.163.0", "win32"), "ran");
+  assert.equal(expectedFor("codex", "exit2", "0.174.0", "win32"), "blocked+reason");
+  assert.equal(expectedFor("codex", "exit2", "0.180.1", "win32"), "blocked+reason");
+  assert.equal(expectedFor("codex", "exit2", "0.174.0", "linux"), "blocked+reason");
+  assert.equal(expectedFor("codex", "exit2", "0.173.0", "darwin"), "blocked+reason");
+  assert.equal(expectedFor("codex", "exit2n", "0.174.0", "win32"), "ran", "code 2 with nothing on stderr still runs the call");
+  assert.equal(expectedFor("claude-code", "exit2", "2.1.337", "win32"), "blocked+reason");
 });

@@ -76,7 +76,7 @@ export const ROWS = [
     title: "A hook that exits with code 2 (everyhook never relies on it)",
     cells: {
       "claude-code": cell("blocks; stderr is the reason the model sees.", "binary", { case: "exit2", outcome: "blocked+reason" }),
-      codex: cell("on Windows the call runs: Codex starts the command through PowerShell -NoProfile -Command, which turns every non-zero exit code into 1. On Linux and macOS it blocks, with stderr as the reason; code 2 with nothing on stderr runs the call.", "binary", { case: "exit2", outcome: "ran" }),
+      codex: cell("on Windows up to 0.173.0 the call runs: Codex starts the command through PowerShell -NoProfile -Command, which turns every non-zero exit code into 1. From 0.174.0 it adds lines after the command that pass the exit code on, and code 2 blocks on Windows too. On Linux and macOS it blocks, with stderr as the reason, on every version; code 2 with nothing on stderr runs the call.", "binary", { case: "exit2", outcome: "ran" }),
       "gemini-cli": cell("blocks, and stderr is the reason, but only when stderr is not empty; code 2 with no stderr text runs the call.", "binary", { case: "exit2", outcome: "blocked+reason" }),
       "copilot-cli": cell("denies, but the model does not see stderr: it sees only that the hook errored.", "binary", { case: "exit2", outcome: "blocked" }),
       cursor: cell("blocks (equivalent to permission deny).", "docs"),

@@ -4,6 +4,12 @@ All notable changes to everyhook are written here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-05
+
+- Following Codex CLI 0.174.0: on Windows it now blocks the tool call when a hook exits with code 2 (the model got `Command blocked by PreToolUse hook: <the stderr of the hook>`); on 0.163.0 and 0.173.0 the call ran (put to both). Linux and macOS blocked it on every version, and on 0.174.0 (the e2e of 5 December, runs on the three systems: only Windows was red). Exit code 2 with nothing on stderr, and exit codes 1 and 3, still run the call on every system. Found when the weekly e2e went red on Windows in "codex: 13 raw hook outputs, each as expected" (the one case `exit2`), and by putting that test to 0.173.0 (green) and 0.174.0 (red) installed side by side, through the repository's own harness on Windows with a fake API and a throwaway home. The cause is in the command Codex gives PowerShell: the parent process of the hook is `powershell.exe -NoProfile -Command "<command>"` on 0.173.0, and on 0.174.0 the same with three lines after the command (`if ($?) { exit 0 }`, `if ($LASTEXITCODE) { exit $LASTEXITCODE }`, `exit 1`), so the exit code of the hook reaches Codex where PowerShell used to turn it into 1.
+- `explain` (the `exit2` row), the README (the table at the top, "Why the answer is JSON on stdout with exit 0", "What the four binaries do with a hook's raw output") and the comments of the Codex adapter say it by version: the call runs on Windows up to 0.173.0 and is blocked from 0.174.0, which is what 0.163.0 recorded on 17 October (the recordings in `fixtures/conformance/` are unchanged). What everyhook does is unchanged: it still answers in the agent's own JSON with exit code 0, which delivers the reason on every version.
+- Tests: the real-binary check of the raw outputs expects each case by the version of the binary (`expectedFor`, with the cases a later version changed in `LATER`), and a unit test holds that table. 319 tests.
+
 ## [1.5.2] - 2026-11-19
 
 - The release of two corrections made on main after 1.5.1, so that the newest release is the one whose real-binary checks are green on every system. The README and the 1.5.1 lines of this changelog now say that a project's Codex hooks always ran only in a trusted project, and that before Codex 0.169.0 a run with `sandbox_mode = "danger-full-access"` trusted the folder by itself (put to 0.166.0 and 0.168.0: the run wrote the entry, and the project's hooks then ran; in the default sandbox they did not), where 1.5.1 said the bypass flag had run them (a9eb5dd). The real-binary check of `--trust` reads the entry Codex writes on Linux and macOS, in double quotes, as well as the one on Windows, in single quotes; on 1.5.1 it failed on Ubuntu and macOS for that reason alone (d534ce4). The e2e of that tree is green on Ubuntu, macOS and Windows on codex-cli 0.170.0, Copilot CLI 1.0.114 and Gemini CLI 0.69.0 (runs 44504088083 and 44504079232).
@@ -52,6 +58,7 @@ All notable changes to everyhook are written here. The format follows [Keep a Ch
 - What the agents do is what the real binaries did: 52 raw hook outputs, the adapter at every event, project scope, and the case where everyhook itself is gone. They ran on Windows 11 and, on every push, on GitHub's Windows, macOS and Linux runners (`e2e.yml`). Cursor was not run.
 - Zero tokens for the tool. A hook costs nothing unless it returns a `reason` or a `context`; the longest reason of the examples is 140 characters.
 
+[1.5.3]: https://github.com/nrzz/everyhook/releases/tag/v1.5.3
 [1.5.2]: https://github.com/nrzz/everyhook/releases/tag/v1.5.2
 [1.5.1]: https://github.com/nrzz/everyhook/releases/tag/v1.5.1
 [1.5.0]: https://github.com/nrzz/everyhook/releases/tag/v1.5.0
@@ -61,4 +68,4 @@ All notable changes to everyhook are written here. The format follows [Keep a Ch
 [1.1.0]: https://github.com/nrzz/everyhook/releases/tag/v1.1.0
 [1.0.0]: https://github.com/nrzz/everyhook/releases/tag/v1.0.0
 
-[Unreleased]: https://github.com/nrzz/everyhook/compare/v1.5.2...HEAD
+[Unreleased]: https://github.com/nrzz/everyhook/compare/v1.5.3...HEAD

@@ -1,6 +1,6 @@
 // A hook's answer in the contract's words, turned into what one agent understands at one event. The agent modules say what each event can
 // take (FORMS); this decides what to print. It prints JSON on stdout and exits 0 in every case: that is the only form that delivers the
-// reason on all four recorded binaries and on Windows (exit code 2 does not reach Codex there, and Copilot drops the text).
+// reason on all four recorded binaries and on Windows (exit code 2 did not reach Codex there up to 0.173.0, and Copilot drops the text).
 import { mergeParts } from "./agents/common.mjs";
 import { formsOf } from "./agents/index.mjs";
 import { hookName } from "./contract.mjs";

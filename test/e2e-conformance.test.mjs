@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { IS_WIN } from "./helpers.mjs";
-import { RECORD_HOOK, TESTED, casesFor, expected, runCases } from "./conformance.mjs";
+import { RECORD_HOOK, TESTED, casesFor, expectedFor, runCases } from "./conformance.mjs";
 
 const T = 600000;
 
@@ -33,7 +33,7 @@ for (const [agent, mod] of Object.entries(TESTED)) {
     const r = await runWell(agent, { parent: IS_WIN });
     const wrong = [];
     for (const [id, c] of Object.entries(r.cases)) {
-      const want = expected(agent, id);
+      const want = expectedFor(agent, id, r.version);
       assert.ok(want !== undefined, `${agent}: no expectation for ${id}`);
       if (c.outcome !== want) wrong.push(`${id}: ${c.outcome}, expected ${want} (the model saw: ${c.modelSaw})`);
     }

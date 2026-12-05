@@ -88,6 +88,29 @@ export function expected(agent, id, platform = process.platform) {
   return e && typeof e === "object" ? (platform === "win32" ? e.win32 : e.other) : e;
 }
 
+/**
+ * What a newer version of a binary does differently from the recording (EXPECT is what the recorded versions did): { agent: { id: { from, win32?, other? } } }.
+ * Codex CLI 0.174.0 appends lines to the PowerShell command that pass the hook's exit code on, so exit code 2 blocks on Windows too (put to 0.173.0 and 0.174.0, 5 December 2026).
+ */
+export const LATER = { codex: { exit2: { from: "0.174.0", win32: "blocked+reason" } } };
+
+const newerThan = (version, from) => {
+  const a = String(version).split(".").map(Number);
+  const b = from.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i];
+  return true;
+};
+
+/** The expected outcome of a case on this system with this version of the binary: the recorded one, unless a later version changed it. */
+export function expectedFor(agent, id, version, platform = process.platform) {
+  const later = LATER[agent] && LATER[agent][id];
+  if (later && version && newerThan(version, later.from)) {
+    const w = platform === "win32" ? later.win32 : later.other;
+    if (w !== undefined) return w;
+  }
+  return expected(agent, id, platform);
+}
+
 function hooksConfig(agent, timeoutSec) {
   const cmd = (label, act) => `node "${RECORD_HOOK}" ${label}${act ? " act" : ""}`;
   const group = (label, act, ms) => [{ hooks: [{ type: "command", command: cmd(label, act), timeout: ms ? timeoutSec * 1000 : timeoutSec }] }];
